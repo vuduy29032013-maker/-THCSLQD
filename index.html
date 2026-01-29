@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diễn Đàn Học Sinh THCS Lê Quý Đôn</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 24px;
+        }
+
+        .user-info {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        /* Login/Register Form */
+        .auth-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .auth-modal.active {
+            display: flex;
+        }
+
+        .auth-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 400px;
+            max-width: 90%;
+        }
+
+        .auth-form h2 {
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 250px 1fr 300px;
+            gap: 20px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+
+        .menu-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Feed */
+        .feed {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .create-post {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .create-post textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .file-input-label {
+            padding: 8px 15px;
+            background: #667eea;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .post {
+            background: white;
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .post-author {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .post-time {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .post-content {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .post-media {
+            margin: 10px 0;
+        }
+
+        .post-media img, .post-media video, .post-media audio {
+            max-width: 100%;
+            border-radius: 5px;
+        }
+
+        /* Friends Section */
+        .friends-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .friends-section h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .friend-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .friend-name {
+            font-weight: 500;
+        }
+
+        .online-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #28a745;
+            display: inline-block;
+        }
+
+        .offline-status {
+            background: #6c757d;
+        }
+
+        /* Chat Window */
+        .chat-window {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            right: 20px;
+            width: 350px;
+            height: 500px;
+            background: white;
+            border-radius: 10px 10px 0 0;
+            box-shadow: 0 -4px 6px rgba(0,0,0,0.1);
+            z-index: 999;
+            flex-direction: column;
+        }
+
+        .chat-window.active {
+            display: flex;
+        }
+
+        .chat-header {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+
+        .message.sent {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+        }
+
+        .message.received {
+            background: white;
+            border: 1px solid #ddd;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 10px;
+            border-top: 1px solid #ddd;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .chat-input button {
+            margin-left: 5px;
+        }
+
+        /* Friend Requests */
+        .friend-requests {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .request-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .preview-item {
+            display: inline-block;
+            margin: 5px;
+            padding: 5px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar, .friends-section {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Auth Modal -->
+    <div id="authModal" class="auth-modal active">
+        <div class="auth-form">
+            <h2 id="authTitle">Đăng Nhập</h2>
+            <div class="form-group">
+                <label>Tên đăng nhập:</label>
+                <input type="text" id="username" placeholder="Nhập tên đăng nhập">
+            </div>
+            <div class="form-group">
+                <label>Mật khẩu:</label>
+                <input type="password" id="password" placeholder="Nhập mật khẩu">
+            </div>
+            <div class="form-group hidden" id="confirmPasswordGroup">
+                <label>Xác nhận mật khẩu:</label>
+                <input type="password" id="confirmPassword" placeholder="Nhập lại mật khẩu">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-primary" id="authButton" onclick="handleAuth()">Đăng Nhập</button>
+                <button class="btn btn-secondary" id="switchAuthMode" onclick="switchAuthMode()">Chuyển sang Đăng Ký</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏫 Diễn Đàn Học Sinh THCS Lê Quý Đôn</h1>
+            <div class="user-info">
+                <span id="currentUser"></span>
+                <button class="btn btn-danger" onclick="logout()">Đăng Xuất</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <h3>Menu</h3>
+                <div class="menu-item active" onclick="showSection('feed')">📰 Bảng Tin</div>
+                <div class="menu-item" onclick="showSection('friends')">👥 Bạn Bè</div>
+                <div class="menu-item" onclick="showSection('requests')">📬 Lời Mời Kết Bạn</div>
+            </div>
+
+            <!-- Feed -->
+            <div class="feed" id="feedSection">
+                <div class="create-post">
+                    <textarea id="postContent" placeholder="Bạn đang nghĩ gì?"></textarea>
+                    <div class="post-actions">
+                        <label class="file-input-label">
+                            📷 Ảnh
+                            <input type="file" class="file-input" id="imageInput" accept="image/*" multiple onchange="handleFileSelect(this, 'image')">
+                        </label>
+                        <label class="file-input-label">
+                            🎥 Video
+                            <input type="file" class="file-input" id="videoInput" accept="video/*" onchange="handleFileSelect(this, 'video')">
+                        </label>
+                        <label class="file-input-label">
+                            🎵 Âm thanh
+                            <input type="file" class="file-input" id="audioInput" accept="audio/*" onchange="handleFileSelect(this, 'audio')">
+                        </label>
+                        <input type="text" id="linkInput" placeholder="Thêm link..." style="padding: 8px; border: 1px solid #ddd; border-radius: 5px; flex: 1;">
+                        <button class="btn btn-success" onclick="createPost()">Đăng Bài</button>
+                    </div>
+                    <div id="filePreview" style="margin-top: 10px;"></div>
+                </div>
+                <div id="postsContainer"></div>
+            </div>
+
+            <!-- Friends List -->
+            <div class="friends-section">
+                <h3>Bạn Bè</h3>
+                <div id="friendsList"></div>
+                <h3 style="margin-top: 20px;">Tìm Bạn</h3>
+                <div id="usersList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Window -->
+    <div id="chatWindow" class="chat-window">
+        <div class="chat-header">
+            <span id="chatWith"></span>
+            <button class="btn btn-danger" style="padding: 5px 10px;" onclick="closeChat()">✕</button>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input">
+            <input type="text" id="chatMessageInput" placeholder="Nhập tin nhắn..." onkeypress="handleChatKeyPress(event)">
+            <button class="btn btn-primary" onclick="sendMessage()">Gửi</button>
+        </div>
+    </div>
+
+    <script>
+        let isLoginMode = true;
+        let currentUser = null;
+        let selectedFiles = {
+            images: [],
+            video: null,
+            audio: null
+        };
+
+        // Initialize storage
+        if (!window.storage) {
+            console.log('Storage API not available, using localStorage fallback');
+        }
+
+        // Storage wrapper with online persistence
+        async function saveData(key, value, shared = false) {
+            try {
+                if (window.storage) {
+                    await window.storage.set(key, JSON.stringify(value), shared);
+                }
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (err) {
+                localStorage.setItem(key, JSON.stringify(value));
+            }
+        }
+
+        async function getData(key, shared = false) {
+            try {
+                if (window.storage) {
+                    const result = await window.storage.get(key, shared);
+                    return result ? JSON.parse(result.value) : null;
+                }
+            } catch (err) {
+                // Fallback to localStorage
+            }
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : null;
+        }
+
+        async function listKeys(prefix, shared = false) {
+            try {
+                if (window.storage) {
+                    const result = await window.storage.list(prefix, shared);
+                    return result ? result.keys : [];
+                }
+            } catch (err) {
+                // Fallback
+            }
+            const keys = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith(prefix)) {
+                    keys.push(key);
+                }
+            }
+            return keys;
+        }
+
+        function switchAuthMode() {
+            isLoginMode = !isLoginMode;
+            document.getElementById('authTitle').textContent = isLoginMode ? 'Đăng Nhập' : 'Đăng Ký';
+            document.getElementById('authButton').textContent = isLoginMode ? 'Đăng Nhập' : 'Đăng Ký';
+            document.getElementById('switchAuthMode').textContent = isLoginMode ? 'Chuyển sang Đăng Ký' : 'Chuyển sang Đăng Nhập';
+            document.getElementById('confirmPasswordGroup').classList.toggle('hidden', isLoginMode);
+        }
+
+        async function handleAuth() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                alert('Vui lòng nhập đầy đủ thông tin!');
+                return;
+            }
+
+            if (isLoginMode) {
+                // Login
+                const users = await getData('users', true) || {};
+                if (users[username] && users[username].password === password) {
+                    currentUser = username;
+                    document.getElementById('currentUser').textContent = `Xin chào, ${username}!`;
+                    document.getElementById('authModal').classList.remove('active');
+                    loadData();
+                } else {
+                    alert('Tên đăng nhập hoặc mật khẩu không đúng!');
+                }
+            } else {
+                // Register
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                if (password !== confirmPassword) {
+                    alert('Mật khẩu xác nhận không khớp!');
+                    return;
+                }
+
+                const users = await getData('users', true) || {};
+                if (users[username]) {
+                    alert('Tên đăng nhập đã tồn tại!');
+                    return;
+                }
+
+                users[username] = {
+                    password: password,
+                    friends: [],
+                    friendRequests: []
+                };
+                await saveData('users', users, true);
+                alert('Đăng ký thành công! Vui lòng đăng nhập.');
+                switchAuthMode();
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('authModal').classList.add('active');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('confirmPassword').value = '';
+        }
+
+        function handleFileSelect(input, type) {
+            if (type === 'image') {
+                selectedFiles.images = Array.from(input.files);
+            } else if (type === 'video') {
+                selectedFiles.video = input.files[0];
+            } else if (type === 'audio') {
+                selectedFiles.audio = input.files[0];
+            }
+            updateFilePreview();
+        }
+
+        function updateFilePreview() {
+            const preview = document.getElementById('filePreview');
+            preview.innerHTML = '';
+            
+            if (selectedFiles.images.length > 0) {
+                preview.innerHTML += `<span class="preview-item">📷 ${selectedFiles.images.length} ảnh</span>`;
+            }
+            if (selectedFiles.video) {
+                preview.innerHTML += `<span class="preview-item">🎥 ${selectedFiles.video.name}</span>`;
+            }
+            if (selectedFiles.audio) {
+                preview.innerHTML += `<span class="preview-item">🎵 ${selectedFiles.audio.name}</span>`;
+            }
+        }
+
+        async function createPost() {
+            const content = document.getElementById('postContent').value.trim();
+            const link = document.getElementById('linkInput').value.trim();
+
+            if (!content && !link && selectedFiles.images.length === 0 && !selectedFiles.video && !selectedFiles.audio) {
+                alert('Vui lòng nhập nội dung hoặc chọn file!');
+                return;
+            }
+
+            const post = {
+                id: Date.now(),
+                author: currentUser,
+                content: content,
+                link: link,
+                images: [],
+                video: null,
+                audio: null,
+                time: new Date().toLocaleString('vi-VN')
+            };
+
+            // Convert files to base64
+            for (let img of selectedFiles.images) {
+                const base64 = await fileToBase64(img);
+                post.images.push(base64);
+            }
+            if (selectedFiles.video) {
+                post.video = await fileToBase64(selectedFiles.video);
+            }
+            if (selectedFiles.audio) {
+                post.audio = await fileToBase64(selectedFiles.audio);
+            }
+
+            const posts = await getData('posts', true) || [];
+            posts.unshift(post);
+            await saveData('posts', posts, true);
+
+            // Clear inputs
+            document.getElementById('postContent').value = '';
+            document.getElementById('linkInput').value = '';
+            document.getElementById('imageInput').value = '';
+            document.getElementById('videoInput').value = '';
+            document.getElementById('audioInput').value = '';
+            selectedFiles = { images: [], video: null, audio: null };
+            updateFilePreview();
+
+            loadPosts();
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function loadPosts() {
+            const posts = await getData('posts', true) || [];
+            const container = document.getElementById('postsContainer');
+            container.innerHTML = '';
+
+            posts.forEach(post => {
+                const postDiv = document.createElement('div');
+                postDiv.className = 'post';
+                
+                let mediaHTML = '';
+                if (post.images && post.images.length > 0) {
+                    post.images.forEach(img => {
+                        mediaHTML += `<img src="${img}" alt="Image">`;
+                    });
+                }
+                if (post.video) {
+                    mediaHTML += `<video controls src="${post.video}"></video>`;
+                }
+                if (post.audio) {
+                    mediaHTML += `<audio controls src="${post.audio}"></audio>`;
+                }
+                if (post.link) {
+                    mediaHTML += `<p>🔗 <a href="${post.link}" target="_blank">${post.link}</a></p>`;
+                }
+
+                postDiv.innerHTML = `
+                    <div class="post-header">
+                        <span class="post-author">${post.author}</span>
+                        <span class="post-time">${post.time}</span>
+                    </div>
+                    <div class="post-content">${post.content}</div>
+                    <div class="post-media">${mediaHTML}</div>
+                `;
+                container.appendChild(postDiv);
+            });
+        }
+
+        async function loadFriends() {
+            const users = await getData('users', true) || {};
+            const currentUserData = users[currentUser];
+            const friendsList = document.getElementById('friendsList');
+            const usersList = document.getElementById('usersList');
+            
+            friendsList.innerHTML = '';
+            usersList.innerHTML = '';
+
+            // Display friends
+            if (currentUserData && currentUserData.friends) {
+                currentUserData.friends.forEach(friendName => {
+                    const friendDiv = document.createElement('div');
+                    friendDiv.className = 'friend-item';
+                    friendDiv.innerHTML = `
+                        <span class="friend-name">
+                            <span class="online-status"></span>
+                            ${friendName}
+                        </span>
+                        <button class="btn btn-primary" style="padding: 5px 10px;" onclick="openChat('${friendName}')">💬</button>
+                    `;
+                    friendsList.appendChild(friendDiv);
+                });
+            }
+
+            // Display other users
+            Object.keys(users).forEach(username => {
+                if (username !== currentUser && (!currentUserData.friends || !currentUserData.friends.includes(username))) {
+                    const userDiv = document.createElement('div');
+                    userDiv.className = 'friend-item';
+                    const isPending = currentUserData.friendRequests && currentUserData.friendRequests.includes(username);
+                    userDiv.innerHTML = `
+                        <span class="friend-name">${username}</span>
+                        <button class="btn ${isPending ? 'btn-secondary' : 'btn-success'}" 
+                                style="padding: 5px 10px;" 
+                                onclick="sendFriendRequest('${username}')"
+                                ${isPending ? 'disabled' : ''}>
+                            ${isPending ? 'Đã gửi' : '+ Kết bạn'}
+                        </button>
+                    `;
+                    usersList.appendChild(userDiv);
+                }
+            });
+        }
+
+        async function sendFriendRequest(targetUser) {
+            const users = await getData('users', true) || {};
+            if (!users[targetUser].friendRequests) {
+                users[targetUser].friendRequests = [];
+            }
+            if (!users[targetUser].friendRequests.includes(currentUser)) {
+                users[targetUser].friendRequests.push(currentUser);
+                await saveData('users', users, true);
+                alert(`Đã gửi lời mời kết bạn đến ${targetUser}!`);
+                loadFriends();
+            }
+        }
+
+        async function loadFriendRequests() {
+            const users = await getData('users', true) || {};
+            const currentUserData = users[currentUser];
+            const container = document.getElementById('postsContainer');
+            container.innerHTML = '<div class="friend-requests"><h3>Lời Mời Kết Bạn</h3></div>';
+            const requestsDiv = container.querySelector('.friend-requests');
+
+            if (currentUserData && currentUserData.friendRequests && currentUserData.friendRequests.length > 0) {
+                currentUserData.friendRequests.forEach(requester => {
+                    const requestDiv = document.createElement('div');
+                    requestDiv.className = 'request-item';
+                    requestDiv.innerHTML = `
+                        <span>${requester}</span>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-success" onclick="acceptFriendRequest('${requester}')">Chấp nhận</button>
+                            <button class="btn btn-danger" onclick="rejectFriendRequest('${requester}')">Từ chối</button>
+                        </div>
+                    `;
+                    requestsDiv.appendChild(requestDiv);
+                });
+            } else {
+                requestsDiv.innerHTML += '<p>Không có lời mời kết bạn nào.</p>';
+            }
+        }
+
+        async function acceptFriendRequest(requester) {
+            const users = await getData('users', true) || {};
+            
+            // Add to friends list
+            if (!users[currentUser].friends) users[currentUser].friends = [];
+            if (!users[requester].friends) users[requester].friends = [];
+            
+            users[currentUser].friends.push(requester);
+            users[requester].friends.push(currentUser);
+            
+            // Remove from requests
+            users[currentUser].friendRequests = users[currentUser].friendRequests.filter(r => r !== requester);
+            
+            await saveData('users', users, true);
+            loadFriendRequests();
+            loadFriends();
+        }
+
+        async function rejectFriendRequest(requester) {
+            const users = await getData('users', true) || {};
+            users[currentUser].friendRequests = users[currentUser].friendRequests.filter(r => r !== requester);
+            await saveData('users', users, true);
+            loadFriendRequests();
+        }
+
+        function showSection(section) {
+            const menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(item => item.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (section === 'feed') {
+                loadPosts();
+            } else if (section === 'friends') {
+                loadFriends();
+            } else if (section === 'requests') {
+                loadFriendRequests();
+            }
+        }
+
+        let currentChatUser = null;
+
+        function openChat(friendName) {
+            currentChatUser = friendName;
+            document.getElementById('chatWith').textContent = friendName;
+            document.getElementById('chatWindow').classList.add('active');
+            loadChatMessages();
+        }
+
+        function closeChat() {
+            document.getElementById('chatWindow').classList.remove('active');
+            currentChatUser = null;
+        }
+
+        async function loadChatMessages() {
+            const chatKey = [currentUser, currentChatUser].sort().join('_');
+            const messages = await getData(`chat_${chatKey}`, true) || [];
+            const container = document.getElementById('chatMessages');
+            container.innerHTML = '';
+
+            messages.forEach(msg => {
+                const msgDiv = document.createElement('div');
+                msgDiv.className = `message ${msg.sender === currentUser ? 'sent' : 'received'}`;
+                msgDiv.textContent = msg.text;
+                container.appendChild(msgDiv);
+            });
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatMessageInput');
+            const text = input.value.trim();
+            
+            if (!text) return;
+
+            const chatKey = [currentUser, currentChatUser].sort().join('_');
+            const messages = await getData(`chat_${chatKey}`, true) || [];
+            
+            messages.push({
+                sender: currentUser,
+                text: text,
+                time: new Date().toISOString()
+            });
+
+            await saveData(`chat_${chatKey}`, messages, true);
+            input.value = '';
+            loadChatMessages();
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        async function loadData() {
+            loadPosts();
+            loadFriends();
+        }
+
+        // Auto-refresh every 5 seconds for real-time updates
+        setInterval(() => {
+            if (currentUser) {
+                loadPosts();
+                loadFriends();
+                if (currentChatUser) {
+                    loadChatMessages();
+                }
+            }
+        }, 5000);
+    </script>
+</body>
+</html>
